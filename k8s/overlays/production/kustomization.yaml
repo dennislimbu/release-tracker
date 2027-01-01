@@ -11,4 +11,4 @@ configMapGenerator:
 images:
   - name: release-tracker
     newName: ghcr.io/dennislimbu/release-tracker
-    newTag: "1.0.8"
+    newTag: "1.0.12"
