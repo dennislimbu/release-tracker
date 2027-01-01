@@ -13,11 +13,9 @@
 
   <section aria-labelledby="releases">
     <h2 id="releases">Releases</h2>
-    <form data-send-to="/api/releases">
-      <label>What is changing? <input name="title" required minlength="3" maxlength="120"></label>
-      <label>Type
-        <select name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
-      </label>
+    <form class="joined" data-send-to="/api/releases">
+      <input name="title" aria-label="What is changing?" placeholder="What is changing?" required minlength="3" maxlength="120">
+      <select name="type" aria-label="Type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
       <button>Plan release</button>
     </form>
     <div class="scroll"><table>
@@ -26,7 +24,7 @@
       {% for r in releases %}
         <tr data-release="{{ r.id }}">
           <td>{{ r.title }}</td>
-          <td>{{ r.type }}</td>
+          <td><span class="tag">{{ r.type }}</span></td>
           <td><input type="checkbox" name="design_approved" aria-label="Design approved" autocomplete="off" {{ "checked" if r.design_approved }}></td>
           <td><input type="checkbox" name="frontend_approved" aria-label="Front end approved" autocomplete="off" {{ "checked" if r.frontend_approved }}></td>
           <td><select name="status" aria-label="Status" autocomplete="off">{% for s in statuses %}<option {{ "selected" if s == r.status }}>{{ s }}</option>{% endfor %}</select></td>
