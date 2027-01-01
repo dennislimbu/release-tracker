@@ -107,6 +107,13 @@ resource "helm_release" "app" {
         }
         syncPolicy = {
           automated = { prune = true, selfHeal = true }
+          # After a failure, try again with the newest commit, so that a fix is
+          # picked up without waiting for the broken version to run out of tries.
+          retry = {
+            limit   = 5
+            refresh = true
+            backoff = { duration = "10s", factor = 2, maxDuration = "1m" }
+          }
         }
       }
     }
