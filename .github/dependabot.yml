@@ -1,0 +1,7 @@
+# Opens pull requests when dependencies need updating. The pipeline tests each one.
+version: 2
+updates:
+  - { package-ecosystem: pip, directory: /, schedule: { interval: weekly } }
+  - { package-ecosystem: docker, directory: /, schedule: { interval: weekly } }
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: weekly } }
+  - { package-ecosystem: terraform, directory: /infra, schedule: { interval: weekly } }

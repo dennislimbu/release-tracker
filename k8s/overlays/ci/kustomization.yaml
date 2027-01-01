@@ -1,0 +1,19 @@
+# A throwaway copy for the pipeline's temporary cluster. Not used anywhere else.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: release-tracker
+resources:
+  - namespace.yaml
+  - ../../base
+configMapGenerator:
+  - name: release
+    literals: [APP_VERSION=ci]
+secretGenerator:
+  - name: release-tracker
+    literals:
+      - POSTGRES_PASSWORD=throwaway
+      - DATABASE_URL=postgresql+psycopg://tracker:throwaway@database:5432/tracker
+      - API_KEY=throwaway
+images:
+  - name: release-tracker
+    newTag: ci

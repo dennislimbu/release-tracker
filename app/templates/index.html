@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release tracker</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Release tracker</h1>
+  <p>Running version <strong>{{ version }}</strong></p>
+</header>
+<main>
+  {% macro figure(value, unit) %}{% if value is none %}No data{% else %}{{ value }}<small>{{ unit }}</small>{% endif %}{% endmacro %}
+  <section aria-labelledby="delivery">
+    <h2 id="delivery">Delivery over the last {{ metrics.window_days }} days</h2>
+    <dl class="tiles">
+      <div><dt>Deployment frequency</dt><dd>{{ figure(metrics.deployments_per_week, " a week") }}</dd></div>
+      <div><dt>Lead time for changes</dt><dd>{{ figure(metrics.lead_time_minutes, " min") }}</dd></div>
+      <div><dt>Change failure rate</dt><dd>{{ figure(metrics.change_failure_rate, "%") }}</dd></div>
+      <div><dt>Time to recover</dt><dd>{{ figure(metrics.recovery_time_minutes, " min") }}</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="releases">
+    <h2 id="releases">Releases</h2>
+    <form id="new-release">
+      <label>What is changing? <input name="title" required minlength="3" maxlength="120"></label>
+      <label>Type
+        <select name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
+      </label>
+      <button>Add release</button>
+    </form>
+    <p id="message" role="alert"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Release</th><th>Type</th><th>Design approved</th><th>Front end approved</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in releases %}
+        <tr data-release="{{ r.id }}">
+          <td>{{ r.title }}</td>
+          <td>{{ r.type }}</td>
+          <td><input type="checkbox" name="design_approved" aria-label="Design approved" autocomplete="off" {{ "checked" if r.design_approved }}></td>
+          <td><input type="checkbox" name="frontend_approved" aria-label="Front end approved" autocomplete="off" {{ "checked" if r.frontend_approved }}></td>
+          <td><select name="status" aria-label="Status" autocomplete="off">{% for s in statuses %}<option {{ "selected" if s == r.status }}>{{ s }}</option>{% endfor %}</select></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No releases yet. Add the first one above.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="deployments">
+    <h2 id="deployments">Latest deployments</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Version</th><th>Environment</th><th>Result</th><th>Deployed (UTC)</th></tr></thead>
+      <tbody>
+      {% for d in deployments %}
+        <tr>
+          <td>{{ d.version }}</td>
+          <td>{{ d.environment }}</td>
+          <td><span class="{{ d.status }}">{{ d.status }}</span></td>
+          <td>{{ d.deployed_at.strftime("%d %b %Y, %H:%M") }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">No deployments yet. Argo CD reports them here.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

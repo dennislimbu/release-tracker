@@ -1,0 +1,99 @@
+# Argo CD runs this after a healthy deployment, so the tracker records itself.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-success
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: report
+          image: curlimages/curl:8.17.0
+          envFrom:
+            - configMapRef:
+                name: release
+          env:
+            - name: STATUS
+              value: succeeded
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: API_KEY
+          command: [sh, -c]
+          args:
+            - >-
+              curl --fail --silent --show-error --retry 5 --retry-all-errors
+              -H "X-API-Key: $API_KEY" -H "Content-Type: application/json"
+              -d "{\"version\":\"$APP_VERSION\",\"environment\":\"production\",\"status\":\"$STATUS\",\"committed_at\":\"$COMMITTED_AT\"}"
+              http://release-tracker/api/deployments
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+---
+# Argo CD runs this when a deployment fails. The old copies still answer.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-failure
+  annotations:
+    argocd.argoproj.io/hook: SyncFail
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: report
+          image: curlimages/curl:8.17.0
+          envFrom:
+            - configMapRef:
+                name: release
+          env:
+            - name: STATUS
+              value: failed
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: API_KEY
+          command: [sh, -c]
+          args:
+            - >-
+              curl --fail --silent --show-error --retry 5 --retry-all-errors
+              -H "X-API-Key: $API_KEY" -H "Content-Type: application/json"
+              -d "{\"version\":\"$APP_VERSION\",\"environment\":\"production\",\"status\":\"$STATUS\",\"committed_at\":\"$COMMITTED_AT\"}"
+              http://release-tracker/api/deployments
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

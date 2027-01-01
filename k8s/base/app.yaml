@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-tracker
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 120
+  strategy:
+    rollingUpdate:
+      # Keep both old copies serving until each new copy is ready.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: release-tracker
+  template:
+    metadata:
+      labels:
+        app: release-tracker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: release-tracker
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              valueFrom:
+                configMapKeyRef:
+                  name: release
+                  key: APP_VERSION
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: DATABASE_URL
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: API_KEY
+          # Allows up to 90 seconds for the database to start on first use.
+          startupProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8000 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8000 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: "1", memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: release-tracker
+spec:
+  type: NodePort
+  selector:
+    app: release-tracker
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30080

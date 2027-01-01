@@ -1,0 +1,14 @@
+# The pipeline writes the image name and version below. Argo CD applies them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: release-tracker
+resources:
+  - ../../base
+  - report-deployment.yaml
+configMapGenerator:
+  - name: release
+    envs: [release.env]
+images:
+  - name: release-tracker
+    newName: release-tracker
+    newTag: not-yet-published
