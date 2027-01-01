@@ -42,6 +42,16 @@ resource "random_password" "api_key" {
   special = false
 }
 
+resource "random_password" "session_key" {
+  length  = 64
+  special = false
+}
+
+resource "random_password" "team_lead" {
+  length  = 20
+  special = false
+}
+
 resource "kubernetes_secret_v1" "app" {
   metadata {
     name      = "release-tracker"
@@ -49,9 +59,11 @@ resource "kubernetes_secret_v1" "app" {
   }
 
   data = {
-    POSTGRES_PASSWORD = random_password.database.result
-    DATABASE_URL      = "postgresql+psycopg://tracker:${random_password.database.result}@database:5432/tracker"
-    API_KEY           = random_password.api_key.result
+    POSTGRES_PASSWORD  = random_password.database.result
+    DATABASE_URL       = "postgresql+psycopg://tracker:${random_password.database.result}@database:5432/tracker"
+    API_KEY            = random_password.api_key.result
+    SESSION_KEY        = random_password.session_key.result
+    TEAM_LEAD_PASSWORD = random_password.team_lead.result
   }
 }
 

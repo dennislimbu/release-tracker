@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Sign in</h2>
+  <form data-send-to="/api/login" data-then="/">
+    <label>Username <input name="username" required autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <button>Sign in</button>
+  </form>
+{% endblock %}

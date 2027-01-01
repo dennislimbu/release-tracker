@@ -4,10 +4,16 @@ set -euo pipefail
 url="${1:-http://localhost:8080}"
 
 curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors "$url/readyz"
-created=$(curl --fail --silent --show-error -H "Content-Type: application/json" \
+
+# The list of releases must be closed to visitors.
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/api/releases")
+test "$status" = 401
+
+cookie=$("$(dirname "$0")/sign-in.sh" "$url")
+created=$(curl --fail --silent --show-error -H "Cookie: $cookie" -H "Content-Type: application/json" \
   -d '{"title":"Smoke test release","type":"documentation"}' "$url/api/releases")
 echo "$created"
-curl --fail --silent "$url/api/releases" | grep -q "Smoke test release"
+curl --fail --silent -H "Cookie: $cookie" "$url/api/changes" | grep -q "Smoke test release"
 
 # A report without the key must be refused.
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' \

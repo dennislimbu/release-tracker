@@ -13,8 +13,16 @@ export const options = {
   },
 };
 
-export default function () {
-  check(http.get(`${url}/`), { "dashboard loads": (r) => r.status === 200 });
-  check(http.get(`${url}/api/metrics`), { "metrics load": (r) => r.status === 200 });
+// Runs once, before the 20 users start.
+export function setup() {
+  const details = JSON.stringify({ username: "teamlead", password: __ENV.PASSWORD || "throwaway" });
+  const headers = { "Content-Type": "application/json" };
+  const response = http.post(`${url}/api/login`, details, { headers });
+  return { cookies: { session: response.cookies.session[0].value } };
+}
+
+export default function (signedIn) {
+  check(http.get(`${url}/`, signedIn), { "dashboard loads": (r) => r.status === 200 && r.body.includes("Latest deployments") });
+  check(http.get(`${url}/api/metrics`, signedIn), { "metrics load": (r) => r.status === 200 });
   sleep(0.5);
 }

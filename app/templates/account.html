@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Change your password</h2>
+  <form data-send-to="/api/password" data-then="/">
+    <label>Current password <input name="current_password" type="password" required autocomplete="current-password"></label>
+    <label>New password (12 or more characters) <input name="new_password" type="password" required minlength="12" autocomplete="new-password"></label>
+    <button>Change password</button>
+  </form>
+
+  {% if user.role == "team lead" %}
+  <h2>People</h2>
+  <form data-send-to="/api/users">
+    <label>Username <input name="username" required minlength="3" maxlength="30" pattern="[a-z0-9._\-]+" title="Small letters, numbers, dots, dashes and underscores" autocomplete="off"></label>
+    <label>First password <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+    <label>Role
+      <select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+    </label>
+    <button>Add person</button>
+  </form>
+  <div class="scroll"><table>
+    <thead><tr><th>Username</th><th>Role</th></tr></thead>
+    <tbody>{% for p in people %}<tr><td>{{ p.username }}</td><td>{{ p.role }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+{% endblock %}

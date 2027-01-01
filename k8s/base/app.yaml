@@ -46,6 +46,16 @@ spec:
                 secretKeyRef:
                   name: release-tracker
                   key: API_KEY
+            - name: SESSION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: SESSION_KEY
+            - name: TEAM_LEAD_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: release-tracker
+                  key: TEAM_LEAD_PASSWORD
           # Allows up to 90 seconds for the database to start on first use.
           startupProbe:
             httpGet: { path: /healthz, port: 8000 }

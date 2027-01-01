@@ -11,3 +11,9 @@ output "argocd_password" {
   value       = data.kubernetes_secret_v1.argocd_admin.data["password"]
   sensitive   = true
 }
+
+output "team_lead_password" {
+  description = "First sign-in to the app, as teamlead. Change it on the Account page."
+  value       = random_password.team_lead.result
+  sensitive   = true
+}

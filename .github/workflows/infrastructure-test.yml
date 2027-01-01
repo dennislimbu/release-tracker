@@ -39,9 +39,11 @@ jobs:
         run: terraform apply -auto-approve
       - name: Wait for a healthy deployment that reports itself
         run: |
+          password=$(terraform -chdir=infra output -raw team_lead_password)
           for attempt in $(seq 60); do
-            if curl -s http://localhost:8080/api/deployments | grep '"succeeded"'; then
-              curl -s http://localhost:8080/api/metrics
+            cookie=$(./tests/sign-in.sh http://localhost:8080 "$password" || true)
+            if curl -s -H "Cookie: $cookie" http://localhost:8080/api/deployments | grep '"succeeded"'; then
+              curl -s -H "Cookie: $cookie" http://localhost:8080/api/metrics
               exit 0
             fi
             sleep 5
