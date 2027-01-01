@@ -17,10 +17,10 @@
     <a href="/" {{ current("/") }}>Releases</a>
     <a href="/history" {{ current("/history") }}>History</a>
     <a href="/account" {{ current("/account") }}>Account</a>
-    <button type="button" id="sign-out">Sign out {{ user.username }}</button>
   </nav>
   {% endif %}
-  <p>Running version <strong>{{ version }}</strong></p>
+  <p>Version {{ version }}</p>
+  {% if user %}<button type="button" id="sign-out">Sign out {{ user.username }}</button>{% endif %}
 </header>
 <main>
 <p id="message" role="alert"></p>
