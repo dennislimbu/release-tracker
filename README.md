@@ -1,9 +1,14 @@
 # Release tracker
 
 A small web app for teams that ship bug fixes, improvements and documentation.
-Design and front end must both approve a release before it can go out. The app
-also records each of its own deployments and works out the four DORA measures:
-deployment frequency, lead time, change failure rate and time to recover.
+Design and front end must both approve a release before it can go out.
+
+People sign in as a developer or a team lead. Every change to a release is kept
+in a history: who made it, when, on which release, and the old and new values.
+Developers see their own changes and team leads see everyone's.
+
+The app also records each of its own deployments and works out the four DORA
+measures: deployment frequency, lead time, change failure rate and time to recover.
 
 ## How a change reaches users
 
@@ -37,16 +42,18 @@ flowchart LR
 You need Docker Desktop (running), Git, Terraform and kubectl. In PowerShell:
 
 ```powershell
-git clone https://github.com/dennislimbu/release-tracker
+git clone <address of this repository>
 cd release-tracker\infra
-$env:TF_VAR_repo_url = "https://github.com/dennislimbu/release-tracker"
+$env:TF_VAR_repo_url = (git remote get-url origin) -replace '\.git$'
 terraform init
 terraform apply
 ```
 
 Type `yes` when asked. The first run downloads a few gigabytes. Then open:
 
-- the app at <http://localhost:8080>
+- the app at <http://localhost:8080>, signing in as `teamlead` with the password from
+  `terraform output -raw team_lead_password`. Change it on the Account page, then
+  add the rest of the team there.
 - Argo CD at <http://localhost:8081>, signing in as `admin` with the password from
   `terraform output -raw argocd_password`
 
@@ -70,11 +77,13 @@ py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 pytest
+$env:TEAM_LEAD_PASSWORD = "choose-a-password"
 uvicorn app.main:app --reload
 ```
 
-The app is then at <http://localhost:8000>, using a local SQLite file, and the
-interactive API page is at <http://localhost:8000/docs>.
+The app is then at <http://localhost:8000>, where you sign in as `teamlead`. It
+uses a local SQLite file, and the interactive API page is at
+<http://localhost:8000/docs>.
 
 The pipeline commits the new version number after each release, so run `git pull`
 before you start the next change.
@@ -82,7 +91,10 @@ before you start the next change.
 ## Known limits
 
 - It runs on one computer with one database copy, so it is not highly available.
-- People do not sign in. Only the pipeline's deployment reports need a key.
+- An account cannot be removed, and a forgotten password cannot be reset, without
+  editing the database. Wrong passwords are not limited. A real team would use its
+  company sign-in instead.
+- The history covers releases. It does not record new accounts or password changes.
 - Terraform keeps the generated passwords in its local state file. A shared setup
   would need encrypted remote state and a secrets manager.
 - Change failure rate counts deployments that failed to start. It does not see

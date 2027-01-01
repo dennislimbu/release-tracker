@@ -122,8 +122,10 @@ jobs:
       - name: Attack the running app with a passive scan (OWASP ZAP)
         run: |
           mkdir -p zap && chmod 777 zap
+          cookie=$(./tests/sign-in.sh)
           docker run --rm --network host -v "$PWD/zap:/zap/wrk" "$ZAP" \
-            zap-baseline.py -t http://localhost:8080 -I -r zap-report.html
+            zap-baseline.py -t http://localhost:8080 -I -r zap-report.html \
+            -z "-config replacer.full_list(0).description=sign-in -config replacer.full_list(0).enabled=true -config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=Cookie -config replacer.full_list(0).replacement=$cookie"
       - name: Show what went wrong
         if: failure()
         run: |

@@ -1,12 +1,12 @@
-// Sends form changes to the API, then reloads so the page shows saved data.
-async function send(method, url, body) {
+// Sends changes to the API, then loads a page so that it shows saved data.
+async function send(method, url, body, then = location.pathname) {
   const response = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (response.ok) {
-    location.reload();
+    location.assign(then);
     return true;
   }
   const { detail } = await response.json();
@@ -15,9 +15,16 @@ async function send(method, url, body) {
   return false;
 }
 
-document.querySelector("#new-release").addEventListener("submit", (event) => {
-  event.preventDefault();
-  send("POST", "/api/releases", Object.fromEntries(new FormData(event.target)));
+document.querySelectorAll("form").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { sendTo, then } = form.dataset;
+    send("POST", sendTo, Object.fromEntries(new FormData(form)), then);
+  });
+});
+
+document.querySelector("#sign-out")?.addEventListener("click", () => {
+  send("POST", "/api/logout", {}, "/login");
 });
 
 document.querySelectorAll("[data-release]").forEach((row) => {

@@ -1,19 +1,5 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Release tracker</title>
-  <link rel="icon" href="/static/icon.svg">
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
-</head>
-<body>
-<header>
-  <h1>Release tracker</h1>
-  <p>Running version <strong>{{ version }}</strong></p>
-</header>
-<main>
+{% extends "base.html" %}
+{% block content %}
   {% macro figure(value, unit) %}{% if value is none %}No data{% else %}{{ value }}<small>{{ unit }}</small>{% endif %}{% endmacro %}
   <section aria-labelledby="delivery">
     <h2 id="delivery">Delivery over the last {{ metrics.window_days }} days</h2>
@@ -27,14 +13,13 @@
 
   <section aria-labelledby="releases">
     <h2 id="releases">Releases</h2>
-    <form id="new-release">
+    <form data-send-to="/api/releases">
       <label>What is changing? <input name="title" required minlength="3" maxlength="120"></label>
       <label>Type
         <select name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select>
       </label>
       <button>Plan release</button>
     </form>
-    <p id="message" role="alert"></p>
     <div class="scroll"><table>
       <thead><tr><th>Release</th><th>Type</th><th>Design approved</th><th>Front end approved</th><th>Status</th></tr></thead>
       <tbody>
@@ -71,6 +56,4 @@
       </tbody>
     </table></div>
   </section>
-</main>
-</body>
-</html>
+{% endblock %}

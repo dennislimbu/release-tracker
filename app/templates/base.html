@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release tracker</title>
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Release tracker</h1>
+  {% macro current(path) %}{% if request.url.path == path %}aria-current="page"{% endif %}{% endmacro %}
+  {% if user %}
+  <nav aria-label="Main">
+    <a href="/" {{ current("/") }}>Releases</a>
+    <a href="/history" {{ current("/history") }}>History</a>
+    <a href="/account" {{ current("/account") }}>Account</a>
+    <button type="button" id="sign-out">Sign out {{ user.username }}</button>
+  </nav>
+  {% endif %}
+  <p>Running version <strong>{{ version }}</strong></p>
+</header>
+<main>
+<p id="message" role="alert"></p>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
