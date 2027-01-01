@@ -10,5 +10,5 @@ configMapGenerator:
     envs: [release.env]
 images:
   - name: release-tracker
-    newName: release-tracker
-    newTag: not-yet-published
+    newName: ghcr.io/dennislimbu/release-tracker
+    newTag: "1.0.1"
